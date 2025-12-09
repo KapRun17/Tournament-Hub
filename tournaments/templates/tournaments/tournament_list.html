@@ -1,0 +1,21 @@
+<!-- tournaments/templates/tournaments/tournament_list.html -->
+{% extends 'base.html' %}
+{% block title %}Турниры | Tournament Hub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Доступные турниры</h2>
+
+    {% if tournaments %}
+        {% for tournament in tournaments %}
+        <div class="card" style="margin-bottom: 15px;">
+            <h3><a href="{% url 'tournaments:tournament_detail' tournament.id %}">{{ tournament.name }}</a></h3>
+            <p><strong>Тип:</strong> {{ tournament.get_tournament_type_display }}</p>
+            <p><strong>Даты:</strong> {{ tournament.start_date|date:"d.m.Y" }} – {{ tournament.end_date|date:"d.m.Y" }}</p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-data">Нет созданных турниров.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ tournament.name }} | Tournament Hub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🏆 {{ tournament.name }}</h2>
+    <p><strong>Тип:</strong> {{ tournament.get_tournament_type_display }}</p>
+    <p><strong>Даты:</strong> {{ tournament.start_date|date:"d.m.Y" }} – {{ tournament.end_date|date:"d.m.Y" }}</p>
+
+    <!-- Турнирная таблица: для лиги и смешанного -->
+    {% if tournament.tournament_type == 'league' or tournament.tournament_type == 'mixed' %}
+        <h2>Турнирная таблица</h2>
+        {% if standings %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Место</th>
+                        <th>Команда</th>
+                        <th>И</th>
+                        <th>В</th>
+                        <th>Н</th>
+                        <th>П</th>
+                        <th>ГЗ</th>
+                        <th>ГП</th>
+                        <th>Разница</th>
+                        <th>Очки</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in standings %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ entry.team.name }}</td>
+                            <td>{{ entry.matches }}</td>
+                            <td>{{ entry.wins }}</td>
+                            <td>{{ entry.draws }}</td>
+                            <td>{{ entry.losses }}</td>
+                            <td>{{ entry.goals_for }}</td>
+                            <td>{{ entry.goals_against }}</td>
+                            <td>{{ entry.goal_diff }}</td>
+                            <td><strong>{{ entry.points }}</strong></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="no-data">Нет сыгранных матчей.</p>
+        {% endif %}
+    {% endif %}
+
+    <!-- Сетка плей-офф: для плей-офф и смешанного -->
+    {% if tournament.tournament_type == 'playoff' or tournament.tournament_type == 'mixed' %}
+        <h2>🏁 Сетка плей-офф</h2>
+        {% if tournament.playoff_matches.exists %}
+            {% regroup tournament.playoff_matches.all|dictsort:"round" by round as rounds_grouped %}
+
+            <!-- Определяем порядок раундов вручную -->
+            {% for round_code, round_name in playoff_round_order %}
+                {% for group in rounds_grouped %}
+                    {% if group.grouper == round_code %}
+                        <div class="card" style="margin-top: 20px;">
+                            <h3>{{ round_name }}</h3>
+                            {% for match in group.list %}
+                                <div style="padding: 10px; border-bottom: 1px solid #eee;">
+                                    <div>{{ match.team1.name }}</div>
+                                    <div>vs</div>
+                                    <div>{{ match.team2.name }}</div>
+                                    {% if match.winner %}
+                                        <div style="margin-top: 8px; color: green; font-weight: bold;">
+                                            🏆 {{ match.winner.name }}
+                                        </div>
+                                    {% elif match.is_played %}
+                                        <div style="color: red; font-size: 0.9em;">Результат не указан</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        {% else %}
+            <p class="no-data">Сетка плей-офф не создана. Добавьте матчи в <a href="/admin/tournaments/playoffmatch/" target="_blank">админке</a>.</p>
+        {% endif %}
+    {% endif %}
+
+    <a href="{% url 'tournaments:home' %}" class="back-link">← Назад к списку турниров</a>
+</div>
+{% endblock %}

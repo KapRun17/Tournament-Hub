@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Плей-офф | {{ tournament.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🏁 Плей-офф: {{ tournament.name }}</h2>
+
+    {% if rounds %}
+        <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 30px;">
+            {% for round_name, matches in rounds %}
+                <div style="min-width: 200px;">
+                    <h3>{{ round_name }}</h3>
+                    {% for match in matches %}
+                        <div class="card" style="margin-bottom: 10px; padding: 10px;">
+                            <div>{{ match.team1.name }}</div>
+                            <div>vs</div>
+                            <div>{{ match.team2.name }}</div>
+                            {% if match.winner %}
+                                <div style="margin-top: 8px; color: green; font-weight: bold;">
+                                    🏆 {{ match.winner.name }}
+                                </div>
+                            {% elif match.is_played %}
+                                <div style="color: red;">Результат не указан</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="no-data">Сетка плей-офф не сгенерирована.</p>
+        <p><small>Создайте матчи вручную в <a href="/admin/tournaments/playoffmatch/" target="_blank">админке</a>.</small></p>
+    {% endif %}
+
+    <a href="{% url 'tournaments:tournament_detail' tournament.id %}" class="back-link">← Назад к турниру</a>
+</div>
+{% endblock %}

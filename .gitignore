@@ -1,0 +1,22 @@
+# Виртуальное окружение
+venv/
+env/
+ENV/
+
+# Django
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+staticfiles/
+
+# Секреты
+.env
+.env.local
+.env.*.local
+
+# ОС и IDE
+.DS_Store
+.vscode/
+.idea/
+*.swp

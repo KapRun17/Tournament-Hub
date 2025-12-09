@@ -1,0 +1,42 @@
+<!-- tournaments/templates/tournaments/player_stats.html -->
+{% extends 'base.html' %}
+{% block title %}Статистика игроков | Tournament Hub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📊 Статистика игроков</h2>
+    
+    {% if stats %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Игрок</th>
+                    <th>Команда</th>
+                    <th>Голы</th>
+                    <th>Передачи</th>
+                    <th>Гол+Пас</th>
+                    <th>Жёлтые</th>
+                    <th>Красные</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stats %}
+                    <tr>
+                        <td>{{ s.player.last_name }} {{ s.player.first_name }}</td>
+                        <td>{{ s.player.team.name }}</td>
+                        <td>{{ s.goals }}</td>
+                        <td>{{ s.assists }}</td>
+                        <td><strong>{{ s.points }}</strong></td>
+                        <td>{{ s.yellows }}</td>
+                        <td>{{ s.reds }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="no-data">Нет данных.</p>
+    {% endif %}
+
+    <a href="{% url 'tournaments:home' %}" class="back-link">← Назад</a>
+</div>
+{% endblock %}
